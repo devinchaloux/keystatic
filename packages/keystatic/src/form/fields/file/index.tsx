@@ -2,6 +2,7 @@ import { fixPath } from '../../../app/path-utils';
 import { AssetFormField } from '../../api';
 import { FieldDataError } from '../error';
 import { getSrcPrefix } from '../image/getSrcPrefix';
+import { AssetValue, keptAsset } from '../image/kept-path';
 import { RequiredValidation, assertRequired } from '../utils';
 import { FileFieldInput } from '#field-ui/file';
 
@@ -25,9 +26,8 @@ export function file<IsRequired extends boolean | undefined>({
    */
   transformFilename?: (originalFilename: string) => string;
 } & RequiredValidation<IsRequired>): AssetFormField<
-  { data: Uint8Array; extension: string; filename: string } | null,
-  | { data: Uint8Array; extension: string; filename: string }
-  | (IsRequired extends true ? never : null),
+  AssetValue | null,
+  AssetValue | (IsRequired extends true ? never : null),
   string | (IsRequired extends true ? never : null)
 > {
   return {
@@ -62,7 +62,9 @@ export function file<IsRequired extends boolean | undefined>({
         throw new FieldDataError('Must be a string');
       }
       if (args.asset === undefined) {
-        return null;
+        // FORK (devinchaloux): keep a path whose file the entry didn't load,
+        // rather than parse it as empty and save it away (kept-path.ts).
+        return value === '' ? null : keptAsset(value);
       }
       return {
         data: args.asset,
@@ -77,6 +79,11 @@ export function file<IsRequired extends boolean | undefined>({
     serialize(value, args) {
       if (value === null) {
         return { value: undefined, asset: undefined };
+      }
+      // FORK (devinchaloux): a kept path is written back as it was, and no
+      // file is written, so none is deleted either.
+      if (value.keptPath !== undefined) {
+        return { value: value.keptPath, asset: undefined };
       }
       const filename = args.suggestedFilenamePrefix
         ? args.suggestedFilenamePrefix + '.' + value.extension

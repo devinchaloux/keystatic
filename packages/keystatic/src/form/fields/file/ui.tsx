@@ -7,15 +7,12 @@ import { useIsInDocumentEditor } from '../document/DocumentEditor';
 import { useId, useReducer } from 'react';
 import { FormFieldInputProps } from '../../api';
 import { getUploadedFile, useObjectURL } from '../image/ui';
+import { AssetValue } from '../image/kept-path';
 import { LabelRow, useHelpAsTooltip } from '../field-help';
 
 // TODO: button labels ("Choose file", "Remove", "Download") need i18n support
 export function FileFieldInput(
-  props: FormFieldInputProps<{
-    data: Uint8Array;
-    extension: string;
-    filename: string;
-  } | null> & {
+  props: FormFieldInputProps<AssetValue | null> & {
     label: string;
     description: string | undefined;
     validation: { isRequired?: boolean } | undefined;
@@ -25,7 +22,12 @@ export function FileFieldInput(
   const { value } = props;
   const [blurred, onBlur] = useReducer(() => true, false);
   const isInEditor = useIsInDocumentEditor();
-  const objectUrl = useObjectURL(value === null ? null : value.data, undefined);
+  const objectUrl = useObjectURL(
+    value === null || value.keptPath !== undefined ? null : value.data,
+    undefined
+  );
+  // FORK (devinchaloux): a kept path downloads from where it's served.
+  const downloadUrl = value?.keptPath ?? objectUrl;
   const labelId = useId();
   const descriptionId = useId();
   const asTooltip = useHelpAsTooltip();
@@ -81,9 +83,9 @@ export function FileFieldInput(
             >
               Remove
             </ActionButton>
-            {objectUrl && (
+            {downloadUrl && (
               <Button
-                href={objectUrl}
+                href={downloadUrl}
                 download={value.filename}
                 prominence="low"
               >
@@ -93,7 +95,17 @@ export function FileFieldInput(
           </>
         )}
       </ButtonGroup>
-      {isInEditor && value !== null && (
+      {/* FORK (devinchaloux): a path the entry doesn't own, shown as it is
+          and saved back unchanged (kept-path.ts). */}
+      {value?.keptPath !== undefined && (
+        <TextField
+          label="Path"
+          isReadOnly
+          description="A file this entry links to but doesn't store. Saving leaves it as it is; Choose file uploads a new one."
+          value={value.keptPath}
+        />
+      )}
+      {isInEditor && value !== null && value.keptPath === undefined && (
         <TextField
           label="Filename"
           onChange={filename => {
