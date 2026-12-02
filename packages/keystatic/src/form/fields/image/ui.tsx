@@ -8,6 +8,7 @@ import { useIsInDocumentEditor } from '../document/DocumentEditor';
 import { useState, useEffect, useReducer, useId } from 'react';
 import { FormFieldInputProps } from '../../api';
 import { LabelRow, useHelpAsTooltip } from '../field-help';
+import { AssetValue } from './kept-path';
 
 export function getUploadedFileObject(
   accept: string
@@ -64,11 +65,7 @@ export function useObjectURL(
 
 // TODO: button labels ("Choose file", "Remove") need i18n support
 export function ImageFieldInput(
-  props: FormFieldInputProps<{
-    data: Uint8Array;
-    extension: string;
-    filename: string;
-  } | null> & {
+  props: FormFieldInputProps<AssetValue | null> & {
     label: string;
     description: string | undefined;
     validation: { isRequired?: boolean } | undefined;
@@ -78,10 +75,12 @@ export function ImageFieldInput(
   const { value } = props;
   const [blurred, onBlur] = useReducer(() => true, false);
   const isInEditor = useIsInDocumentEditor();
-  const objectUrl = useObjectURL(
-    value === null ? null : value.data,
+  const loadedUrl = useObjectURL(
+    value === null || value.keptPath !== undefined ? null : value.data,
     value?.extension === 'svg' ? 'image/svg+xml' : undefined
   );
+  // FORK (devinchaloux): a kept path previews from where it's served.
+  const objectUrl = value?.keptPath ?? loadedUrl;
   const labelId = useId();
   const descriptionId = useId();
   const asTooltip = useHelpAsTooltip();
@@ -160,7 +159,17 @@ export function ImageFieldInput(
           />
         </Box>
       )}
-      {isInEditor && value !== null && (
+      {/* FORK (devinchaloux): a path the entry doesn't own, shown as it is
+          and saved back unchanged (kept-path.ts). */}
+      {value?.keptPath !== undefined && (
+        <TextField
+          label="Path"
+          isReadOnly
+          description="A file this entry links to but doesn't store. Saving leaves it as it is; Choose file uploads a new one."
+          value={value.keptPath}
+        />
+      )}
+      {isInEditor && value !== null && value.keptPath === undefined && (
         <TextField
           label="Filename"
           onChange={filename => {

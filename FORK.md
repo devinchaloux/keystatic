@@ -4,7 +4,7 @@
 
 ## Now
 
-The editor behind `devinchaloux.com/keystatic`, released as `devinchaloux.17` on
+The editor behind `devinchaloux.com/keystatic`, released as `devinchaloux.18` on
 `@keystatic/core@0.6.9`. **What the fork changes** is the table under Our
 changes, one row per change, and that table is the fork's rulings: read it, not
 the code, to know what the editor does differently. **How a change ships** is
@@ -19,7 +19,7 @@ shaped around one person's writing: dense cross-references, music examples,
 citations, records from a research corpus. Upstream Keystatic is built for
 general use and changes slowly, so the site now owns its copy.
 
-**Current release:** `devinchaloux.17`, based on `@keystatic/core@0.6.9`.
+**Current release:** `devinchaloux.18`, based on `@keystatic/core@0.6.9`.
 
 The site that uses it is private (`devinchaloux/devinchaloux-site`). This repo
 holds only editor code, never site content.
@@ -82,6 +82,7 @@ change, so `git grep "FORK (devinchaloux)"` lists them all. Each has a test.
 | devinchaloux.17 | **`ui.desk` gets the writing branches.** A `branches` prop lists the branches under `storage.branchPrefix` (every non-default branch with no prefix), newest first, each with its latest commit's date, so a site can show what isn't published yet. Empty on local storage.                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | devinchaloux.17 | **Deletes go through a writing branch** (`ui.publishing`). Delete on the default branch opens the same dialog a save does ("Create branch and delete"), deletes on the new branch and opens its collection; Publish lists the deletion. Upstream deleted on whatever branch was open.                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | devinchaloux.17 | **minimatch 11.** `@keystatic/core` asks for `^11.0.9`, past the denial-of-service advisory on versions below 11.0.1, so a site needn't override it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| devinchaloux.18 | **Upload fields keep a path they can't load.** A file or image field reads its file from the folder the entry owns (inside a content component, `<directory>/<slug>/`). A value pointing anywhere else, such as a file several pages share, found nothing, so the field opened empty and the next save wrote the path away. The field now keeps such a path: it shows it as Path, a save writes it back unchanged and writes or deletes no file, Choose file uploads a replacement into the entry's folder, and Remove clears the path and leaves the file alone.                                                                                                                                                   | `src/form/fields/image/kept-path.ts`, both fields' `index.tsx` and `ui.tsx` (+ `markdoc/editor/tests/kept-asset-path.test.tsx`)                  |
 
 Only `@keystatic/core` is forked so far. The site still installs
 `@keystatic/astro` from npm, because nothing in it has needed to change.
