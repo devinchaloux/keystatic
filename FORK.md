@@ -139,6 +139,12 @@ Sync fork included, and need upstream's secrets; default branch set to
 
 ## Taking an upstream update
 
+**How you hear about it:** the Upstream watch
+(`.github/workflows/upstream-watch.yml`) runs every Monday and fails when
+Thinkmill's `main` has commits `devinchaloux` doesn't, so GitHub's failed-run
+email lists them. It changes nothing itself. It stays red each week until the
+update is taken, so a red run you've decided to skip is expected, not broken.
+
 1. On GitHub, **Sync fork** on `main`.
 2. Merge upstream's release into `devinchaloux`. Its tag
    (`@keystatic/core@0.6.10`) lives on Thinkmill/keystatic, not here (Sync fork

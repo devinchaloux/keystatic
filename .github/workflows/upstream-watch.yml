@@ -1,0 +1,51 @@
+# FORK (devinchaloux): a weekly look at upstream. Fails when Thinkmill's
+# `main` has commits our `devinchaloux` branch doesn't, so GitHub's
+# failed-run email lists them; a session then takes the update as FORK.md's
+# "Taking an upstream update" describes. It changes nothing itself: no
+# branch, no pull request, no issue.
+#
+# Plain git rather than the compare API: two treeless fetches take about a
+# second, and need no token beyond read access to two public repositories.
+name: Upstream watch
+
+on:
+  schedule:
+    # Mondays, 11:23 UTC (early morning in New York), off the hour so the
+    # run isn't queued behind everyone else's.
+    - cron: '23 11 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Compare with upstream
+        run: |
+          git init -q watch && cd watch
+          git remote add fork "https://github.com/${GITHUB_REPOSITORY}"
+          git remote add upstream https://github.com/Thinkmill/keystatic
+          # Commits and their messages only; no file contents are needed.
+          git fetch -q --filter=tree:0 fork devinchaloux
+          git fetch -q --filter=tree:0 upstream main
+          count=$(git rev-list --count fork/devinchaloux..upstream/main)
+          {
+            echo "## Upstream watch"
+            echo
+            if [ "$count" -eq 0 ]; then
+              echo "Nothing new: \`devinchaloux\` has every commit on Thinkmill's \`main\`."
+            else
+              echo "Thinkmill's \`main\` has $count commit(s) that \`devinchaloux\` doesn't, newest first:"
+              echo
+              git log --format='- `%h` %ad %s' --date=short fork/devinchaloux..upstream/main
+              echo
+              echo "To take them: FORK.md, \"Taking an upstream update\"."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$count" -ne 0 ]; then
+            echo "::error::Upstream has $count new commit(s). The run's summary lists them."
+            exit 1
+          fi
