@@ -4,8 +4,8 @@
 
 ## Now
 
-The editor behind `devinchaloux.com/keystatic`, released as `devinchaloux.18` on
-`@keystatic/core@0.6.9`. **What the fork changes** is the table under Our
+The editor behind `devinchaloux.com/keystatic`, released as `devinchaloux.19` on
+`@keystatic/core@0.6.10`. **What the fork changes** is the table under Our
 changes, one row per change, and that table is the fork's rulings: read it, not
 the code, to know what the editor does differently. **How a change ships** is
 Making a release; **how upstream comes in** is Taking an upstream update.
@@ -19,7 +19,7 @@ shaped around one person's writing: dense cross-references, music examples,
 citations, records from a research corpus. Upstream Keystatic is built for
 general use and changes slowly, so the site now owns its copy.
 
-**Current release:** `devinchaloux.18`, based on `@keystatic/core@0.6.9`.
+**Current release:** `devinchaloux.19`, based on `@keystatic/core@0.6.10`.
 
 The site that uses it is private (`devinchaloux/devinchaloux-site`). This repo
 holds only editor code, never site content.
@@ -83,6 +83,7 @@ change, so `git grep "FORK (devinchaloux)"` lists them all. Each has a test.
 | devinchaloux.17 | **Deletes go through a writing branch** (`ui.publishing`). Delete on the default branch opens the same dialog a save does ("Create branch and delete"), deletes on the new branch and opens its collection; Publish lists the deletion. Upstream deleted on whatever branch was open.                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | devinchaloux.17 | **minimatch 11.** `@keystatic/core` asks for `^11.0.9`, past the denial-of-service advisory on versions below 11.0.1, so a site needn't override it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | devinchaloux.18 | **Upload fields keep a path they can't load.** A file or image field reads its file from the folder the entry owns (inside a content component, `<directory>/<slug>/`). A value pointing anywhere else, such as a file several pages share, found nothing, so the field opened empty and the next save wrote the path away. The field now keeps such a path: it shows it as Path, a save writes it back unchanged and writes or deletes no file, Choose file uploads a replacement into the entry's folder, and Remove clears the path and leaves the file alone.                                                                                                                                                   | `src/form/fields/image/kept-path.ts`, both fields' `index.tsx` and `ui.tsx` (+ `markdoc/editor/tests/kept-asset-path.test.tsx`)                  |
+| devinchaloux.19 | **Upstream `@keystatic/core@0.6.10` taken in.** Creating an entry retries when an unrelated commit moved the branch head (upstream #1653), Catalan translations, corrected Dutch, Hebrew and Chinese (Taiwan) wording, and read-only text fields and comboboxes that look read-only in the UI kit. One conflict: the fork keeps `minimatch` at `^11.0.9`, newer than upstream's `^11.0.8`. No fork change needed rework; every fork test passes.                                                                                                                                                                                                                                                                    | merge of Thinkmill's `main` at `2c90794`; `packages/keystatic/package.json`, `pnpm-lock.yaml`                                                    |
 
 Only `@keystatic/core` is forked so far. The site still installs
 `@keystatic/astro` from npm, because nothing in it has needed to change.
